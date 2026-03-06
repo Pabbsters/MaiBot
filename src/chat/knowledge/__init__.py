@@ -1,9 +1,16 @@
-from src.chat.knowledge.embedding_store import EmbeddingManager
-from src.chat.knowledge.qa_manager import QAManager
-from src.chat.knowledge.kg_manager import KGManager
+"""
+Mai-LPMM (knowledge base) module.
+
+Important: this package is imported during core startup even when the knowledge base is disabled.
+Some optional knowledge-base dependencies (e.g. `quick_algo`) may not be available on all platforms.
+To keep the core bootable with `[lpmm_knowledge].enable = false`, we keep imports for LPMM-only
+components lazy and import them only when the feature is enabled.
+"""
+
+import os
+
 from src.chat.knowledge.global_logger import logger
 from src.config.config import global_config
-import os
 
 INVALID_ENTITY = [
     "",
@@ -38,6 +45,11 @@ def get_qa_manager():
 def lpmm_start_up():  # sourcery skip: extract-duplicate-method
     # 检查LPMM知识库是否启用
     if global_config.lpmm_knowledge.enable:
+        # Lazy imports: these may pull in optional native deps (e.g. quick_algo)
+        from src.chat.knowledge.embedding_store import EmbeddingManager
+        from src.chat.knowledge.kg_manager import KGManager
+        from src.chat.knowledge.qa_manager import QAManager
+
         logger.info("正在初始化Mai-LPMM")
         logger.info("创建LLM客户端")
 
